@@ -1,0 +1,294 @@
+AWS - Rangha
+--------------------
+Region Zone
+----------------
+- aws services, some services are globle(IAM, S3) and some are reasional(EC2)
+- each reagion have multiple zone 
+  us-est-1 -> us-est-1a, us-est-1b, us-est-1c
+- why we need regions zone, because if one zone data is down then another zone can pic up.
+
+ECS Fargate
+------------
+Image: A read-only template/blueprint with the application and its dependencies (like a blueprint).
+Container: A running instance of an image.
+Docker Engine: The runtime that builds and runs containers.
+Instances: An instance is a virtual server running on Amazon’s cloud infrastructure.
+Cluster: In AWS, a cluster generally refers to a group of resources (like servers, containers, or databases) that work together as a single unit to provide scalability, availability, and performance.
+
+Container Orchestration feature - Auto Scaling, Service discovery, Load balencer, Self healing, Zero downtime deployment
+
+Container Orchestration option:
+1.Kubernetes, AWS elastic kubernetes service(EKS){in aws use can use EKS}
+2.ECS, Fargate
+ECS - we manage the cluster manually
+Fargate - It manage the cluster for you i.e it will increase/decrease the number of instances based on requirement.
+
+Task Defination is a blue print of your application.
+Service allow to run and maitain a specific number of instances of task a defination in an ECS cluster.
+
+Docker image persent in ECR(elastic container registory).
+
+Elastic Load Balancer(ELB)
+---------------------------
+Distributed trffic(load) across multiple instances(EC2) in single region (multiple zone)
+Auto scales to handle huge loads
+Distributed load in only healthy instances, if instances in not healthy then load will not distributed to it.
+ELB can public or private.
+
+Application Layer - make REST Api call and send emails.
+HTTP(Hypertext transfer protocal) - stateless request response cycle.
+HTTPS(Hypertext trnsfer protocole secure) - secure HTTP
+SMTP(Simple mail transfer protocole) - Email transfer protocole
+FTP(File transfer protocole) - file transfer protocole
+
+Transport Layer - resposible for ansuring bits/bytes are transfer properly
+TCP(Tranmission controle protocole) - Reliability > Performance
+TLS(Transport Layer security protocole) - Secure TCP
+UDP(user datagram protocole) - Performance > Reliability
+
+Network Layer - resiposible for transfer bits and bytes
+IP(Internet Protocol) - Transfer bytes. Unreliable
+
+Type of load balancer
+1.Classic load balancer - support(TCP/TLS, HTTP/HTTPS) - Older version which is not recomended.
+
+2.Application Load Balancer - support(WebSocket, HTTP/HTTPS)
+Most popular and ferequently used ELB in AWS
+Scale Autommatically based on demand(Auto Scaling)
+Can load balancer between:
+  - EC2 instances(AWS)
+  - Containerized application(Amazon ECS)
+  - Web application(using IP address)
+  - Lambda(serverless)
+Listener - It check the connection request from client, based on rules and path its routed to specific target group.
+           It can have one or more listener for one load balancer.
+Target group - How to instances that ALB has to diatributed the load. 
+
+Auto scaling:
+Auto scaling group - if increasing the number of request then add the intances i.e scale-out, if decreasing the number of request and lot of instances are idle then remove the intances from target-group i.e sacle-in. if an intances are goes down, ASG launches replacment intances.
+
+Dynamic scaling policy:
+Target tracking scaling - Maitain CPU Utillization at 70%
+Simple Scaling - increase no of instance 5 if CPU utilazation >80% 
+                 decrease no of instances 3 if CPU utilazation >60%
+Step Scaling -   increase no of instance 2 if CPU utilazation between 70% and 80%
+
+Scaling policy background - CW Alarm (above three scaling use like if CPU utilazation >80%/CPU utilazation >60%) 
+                            Scaling action (increase/decrease the no of instances)
+
+Auto scaling scenario - how to treminate the intances if CPU Utalization>80%, it terminater new/older instances or default based on manual configuration but if not done any conf then it will take Default termination.
+Cooldown Priod - if load frequeltly up and down then it wait some time then it will add/remove the instances.
+Sclae-in Protection - if you dont want to remove the new launches instances then you just conf it. 
+
+Note: classic load balancer is not supported a multple target group.
+
+3.Network Load Balancer - support(TCP/TLS and UDP)
+It work at transport layer (TCP/TLS and UDP)
+It work for high performance use cases (millian of request per second)
+can be assign a Static IP/Elastic IP 
+can load balancer between:
+  - EC2 instances
+  - Containerzation apllication (ECS)
+  - Web application
+
+AWS Lambda and API gatway
+---------------------------
+Serverless compute service → you just write code, and AWS runs it.
+No need to provision or manage servers (AWS handles scaling, availability, patching).
+You pay only for the execution time (milliseconds) and number of requests.
+note: run code without thinking about server.
+
+where we call from lambda function - API Gateway, DynamoDB, S3, Simple notification service, simple Queue service(event)...
+AWS X-Ray - It trace the requests, if one request call multiple lamda then it trace all call of lamda's.
+Basic Setting - you can set up the memory, excecution time, role...
+
+API Gatway (Application Programming Interfaces):
+AWS API Gateway is a fully managed service that lets you create, publish, secure, and monitor APIs.
+It acts as a “front door” for applications to access data, business logic, or functionality running on:
+AWS Lambda (serverless functions)
+EC2 instances
+Containers (ECS, EKS, Fargate)
+On-premises backends
+Note: it is serverless, Pay for use (API call and connection duratuion)
+
+Key Features:
+Security: IAM, Cognito, API keys, WAF.
+Throttling & Rate Limiting: Protects backend from overload.
+Caching: Store API responses for performance.
+Monitoring: Integrated with CloudWatch for logs & metrics.
+Scalability: Handles thousands to millions of requests seamlessly.
+
+Throttling - no of request per second.
+
+S3
+-------
+It is object storage service
+Store lage object using kay-value approch, each object store in bucket, each object identify by key(path of object), bucket associated with specific region. 
+   - kay is unique in a bucket
+   - max object size is 5TB
+
+Key                      value
+2030/course0.png.       image binary contents + medadata
+2030/10/course1.png     image binary contents + medadeta
+
+provide the REST API to access and modifiy object 
+Stores any type of data (documents, images, videos, backups, archive, logs, etc.)
+provide unlimited storage - (S3 storage class) 9.99% scalability & (11 9's - 99.999999999) durability
+it is global region
+
+S3 bucket level Properties:
+
+S3 versioning 
+  - protect against accidental deletion
+  - versioning is optional and enable at bucket level, if you turn off the versioning then you can only suspend the versioning
+  - you can turn on the versioninng on non-versioning bucket (all old object will have the version of null)
+Note: if enable the versioning and if trying to overrride any object then thy will be automatically version.
+
+Server access login - ennable access log and provide the permission to read/write.. where all logs will store to it.
+
+Static website hosting:
+  - upload website contents
+  - enable static website hosting
+  - Dissable "Bloack public access"
+  - Configure "Bucket policy" to enable public read access, bucket policy is a resource-based policy.
+
+Object-level loggin - all events(read, write) that happen with s3 bucket and can we tracked using CloudTrail.
+
+Default encription - Object can we encripted using the option(AES-256, AWS-KMS) and store in s3 
+
+Object lock - Prevent objects from being deleted, it is ennable while creating the aws bucket and once you ennble it bucket versining automatically will be ennable.
+
+Tags:
+ - it is use for automation, security(policy), cost tracking...
+ - kay-value paire applied for S3 objects
+     Envirment=Dev
+     Classification=Secure
+     Project=A
+ - Can we use in creating the life cycle policy.
+ - can we updated continiously during the lifetime of an object.
+
+Transfer Acceleration - Ennable fast, easy and secure transfer of file to and from you bucket
+
+Requester pays - It is use for write the data(upload, delete...), bydefault ennable for owner but if request to any user then you need to ennable "Enable Request Pays"
+
+Events Notification
+  - when ever modify(Add, delete...) the S3 object then sent the notification to Lamda function, SNS topic, SNS Queue...
+
+Prefix:
+  - Allow you to search for key starting with certain prefix like 
+       2030/10/course1.png, 2030/10/course2.png (search in bucket level)
+       URL - http://s3.amazon.com/mybucket-kumar?prefix=2030/10 (this will work only public access allow from ACL)
+
+Bucket/Object ACL
+  - acces for bucket/object owner
+  - access for other aws account
+  - public access
+Note: ACL primarily used for grant permission to public or other aws account.
+
+S3 Storage class
+  - Standard -> frequent access data -> >=3(Zone)
+  - Standard-IA -> Long-live, infrequent access data -> >=3
+  - One Zone-IA -> Long-live, infrequent access, non-critical data(easily re-creatable data) -> 1
+  - Intelligent Tiering -> Long live data with changing or unknown access pattern -> >=3
+  - Glacier -> Archive data with retrival time ranging from minutis to hours -> >=3
+  - Glacier Deep archive -> Archive data that realy, if ever, need to be access with retrival time in hours.  >=3
+
+Note: Encription is madatory for Glacier and Glacier Deep archive, and rest all are optional.
+      While uploading the file it will ask to select the S3 Storage class like Standered...
+
+IAM (Identity Access managment)
+-----------------------------------
+  - Authentication(is it right user or non user(third pary dependencies, other services like EC2...))
+  - Authorization(do they have the right aceess)
+  - Identity(AWS user, Federated user(externally authenticated user like FB account, G account ...))
+  
+  User/Group: create the user/group, attached the user to group, while creating the group attached the Policy to it so that user can access of it or policy can be attached by either to user or group, there is predefine policy which can attached directaly.
+    - IAM User : User created in AWS account, has credecial attached(name/pass or aceess Key)
+    - IAM Group : Collection of iam user.
+  Policy:
+    - AWS managed policy(Predefine)
+    - Customer manage pollicy: user can go to policy console and create the policy then go to user/group console and attached it
+    - Inline Policy: you can go to user/group console then create the policy
+    - Policy is written in JSON with one or more permission.
+    note:Policy can assign to user/group/role
+  Roles: Create the role for specific service(EC2, Lamda) to access to other services like (S3...)
+        Eg - Created the role for EC2 instances to call S3, while creating attached the S3 policy, now go EC2 console attatched this IAM role to specific instances so that this instance can access to S3 Services.
+    note: role do not have the credencial attached.
+  Instance Profile: 
+
+Amazon DynamoDB
+-------------------
+- Flexible NoSQL Key-Value and document database (schemaless)
+- Single digit millisecond response of millians of TPS(Transaction Per Second)
+- Dont Worry about Scaling, avalability or durability
+    - Automatically partition data as it grow
+    - Maitain 3 replicas within same region
+- No need to provision Database
+   - Just create a table and configure read and write capacity (RCU and WCU)
+   - Automatically scales to meet the RCU and WCU
+- Use case : user profile, shoping carts, High volum read and write application.
+
+How data store in DynamoDB
+- Hierachy : Table > items > atrribute(key value pair)
+- Madatory Primary key, it is also called as partition key because it distribited among all partition.
+- Other than primary key table are schemaless 
+   - No need to define the other atribute or types
+   - Each items in the table can have the distict atribute
+- Max 400KB per item in table
+  - Use S3 for large objects and DynamoDB for Small objects.
+
+{
+  "id": 101,
+  "name": "Raushan Kumar",
+  "email": "raushan.kumar@example.com",
+  "isActive": true,
+  "address": {
+    "street": "123 MG Road",
+    "city": "Patna",
+    "state": "Bihar",
+    "zipCode": "800001"
+  }
+}  
+Note: In this json atribute is id/name/email/address...
+
+Query:
+- Search using a partition key atrubute, index,  distinct value to search
+- optional - sort key and filter
+- result are sorted by primary key
+- Max 1MB
+Scan:
+- Reads every items in the table
+- expensive compare to query
+- return all atrubute by default
+- support paging above 1 MB
+- filter items using expression
+
+Read/write capacity mode
+Provisiones:
+- Unusage capacity can we used in brusts 
+- You are billed for provision capacity irrespective whether you make use of it or not. 
+       1 capacity unit to read 4KB
+       1 capacity unit to write 1KB
+On-Demand:
+- Truely serverless and expensive
+- for Unknown workloads or trafic with buge spike i.e it automaticaly scale up/down based on workload.
+      On-Demand RCU is almost 8 times cost of provisional RCU
+- use ondemand only when 
+     - usage is very low 
+     - workloads are very spiky 
+
+DynamoDB Operation
+- Performance monitor - cloudwatch
+- Alert on RCU, WCU and throttle request - cloudwatch
+- migrate data from RDS ot mongoDB to DynamoDB
+
+DynamoDB IAM - Use IAM role to provide EC2 instances or any AWS services access to DynamoDB table.
+
+DynamoDB Accelerator (DAX)
+- In-Memory catching for DynamoDB providing microsecond response times
+    - Typically DynamoDB  response time - single digit millisecond
+- Very few changes needed to connect to DAX
+    - can reduce the cost of by saving your read capacity units
+- Not recomended
+    - if you need strong cosistent read
+Note: the data read from in-memory catching that'y consistant is not 100%
